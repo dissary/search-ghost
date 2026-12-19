@@ -25,7 +25,7 @@ It recognises Google in any country: google.com, google.co.uk, google.de, google
 
 ## Install (about 1 minute)
 
-Search Ghost is not on the Chrome Web Store yet, so you install it from this folder:
+Search Ghost isn't on the Chrome Web Store. You install it straight from this folder:
 
 1. **Download the code.** Click the green **Code** button at the top of this page and choose **Download ZIP**, then unzip it. (Or run `git clone https://github.com/dissary/search-ghost.git`.)
 2. Open Chrome and go to **`chrome://extensions`**.
@@ -109,6 +109,12 @@ search-ghost/
 How it works: `chrome.history.onVisited` fires when Chrome records a visit. If the address is a Google search (host matches `google.<country>`, the path is `/search`, and there is a `q` parameter), the extension calls `chrome.history.deleteUrl`.
 
 `background.js` exports `isGoogleSearch` when run under Node, so you can test the detector without loading Chrome.
+
+---
+
+## License
+
+[MIT](LICENSE). It's free to use, change and share.
 
 ---
 
