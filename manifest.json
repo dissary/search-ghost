@@ -1,0 +1,14 @@
+{
+  "manifest_version": 3,
+  "name": "Search Ghost",
+  "version": "1.0.0",
+  "description": "Removes your Google searches from Chrome history as soon as you make them, so they never come back as address bar suggestions.",
+  "permissions": ["history", "storage"],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_title": "Search Ghost",
+    "default_popup": "popup.html"
+  }
+}
