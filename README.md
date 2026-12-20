@@ -73,7 +73,7 @@ Search Ghost is a history cleaner, not a privacy shield. Be clear on what it doe
 
 - Search Ghost makes **no network requests** and sends no data anywhere.
 - It stores only three things on your computer: whether it's on, whether "Address bar searches only" is ticked, and the removal count.
-- It's open source. All the logic is in [`background.js`](background.js), which is about 65 lines.
+- It's open source. All the logic is in [`background.js`](background.js), which is about 100 lines.
 
 ---
 
@@ -106,7 +106,7 @@ search-ghost/
   popup.js        Reads and saves settings, runs "clear past", shows the counts
 ```
 
-How it works: `chrome.history.onVisited` fires when Chrome records a visit. If the address is a Google search (host matches `google.<country>`, the path is `/search`, and there is a `q` parameter), the extension calls `chrome.history.deleteUrl`.
+How it works: `chrome.history.onVisited` fires when Chrome records a visit. If the address is a Google search (host matches `google.<country>`, the path is `/search`, and there is a `q` parameter), the extension calls `chrome.history.deleteUrl`. Chrome's address bar also keeps its own Shortcuts list, saved under a simplified search address (`/search?q=...&oq=&sourceid=chrome&ie=UTF-8`) that never matches the visited one. So the extension also adds that simplified address to history for a moment and deletes it, which makes Chrome drop the shortcut.
 
 `background.js` exports `isGoogleSearch` when run under Node, so you can test the detector without loading Chrome.
 

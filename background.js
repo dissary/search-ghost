@@ -30,11 +30,49 @@ function bumpCount(n) {
   return countQueue;
 }
 
+// Chrome's address bar also keeps its own "Shortcuts" list of searches you picked from
+// the dropdown. It stores a tidied-up search address, e.g.
+//   https://www.google.com/search?q=haaa&oq=&sourceid=chrome&ie=UTF-8
+// rather than the address that was actually visited, so deleting the visited page
+// leaves the shortcut behind. Chrome drops a shortcut when its exact address is
+// deleted from history, so we briefly add that address and delete it again.
+function shortcutUrls(urlStr) {
+  const u = new URL(urlStr);
+  const q = new URLSearchParams({ q: u.searchParams.get("q") }).toString(); // "q=..." with + for spaces
+  const base = `${u.origin}/search?${q}`;
+  return [
+    `${base}&oq=&sourceid=chrome&ie=UTF-8`,
+    `${base}&sourceid=chrome&ie=UTF-8`,
+  ];
+}
+
+// Addresses we add only to delete them; onVisited must not count them as searches.
+const synthetic = new Set();
+
+async function deleteShortcuts(urlStr) {
+  for (const url of shortcutUrls(urlStr)) {
+    if (url === urlStr) continue; // already deleted by the caller
+    synthetic.add(url);
+    try {
+      await chrome.history.addUrl({ url });
+      await chrome.history.deleteUrl({ url });
+    } finally {
+      setTimeout(() => synthetic.delete(url), 5000);
+    }
+  }
+}
+
+async function removeSearch(urlStr) {
+  await chrome.history.deleteUrl({ url: urlStr });
+  await deleteShortcuts(urlStr);
+}
+
 // Delete each search the moment Chrome records it.
 chrome.history.onVisited.addListener(async (item) => {
+  if (synthetic.has(item.url)) return;
   const s = await getSettings();
   if (!s.enabled || !isGoogleSearch(item.url, s.addressBarOnly)) return;
-  await chrome.history.deleteUrl({ url: item.url });
+  await removeSearch(item.url);
   await bumpCount(1);
 });
 
@@ -46,7 +84,7 @@ chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
       const s = await getSettings();
       const items = await chrome.history.search({ text: "", startTime: 0, maxResults: 100000 });
       const matches = items.filter((i) => isGoogleSearch(i.url, s.addressBarOnly));
-      for (const i of matches) await chrome.history.deleteUrl({ url: i.url });
+      for (const i of matches) await removeSearch(i.url);
       await bumpCount(matches.length);
       sendResponse({ cleaned: matches.length });
     } catch (err) {
@@ -61,4 +99,4 @@ chrome.runtime.onInstalled.addListener(async () => {
   await chrome.storage.local.set({ ...DEFAULTS, ...current });
 });
 
-if (typeof module !== "undefined") module.exports = { isGoogleSearch };
+if (typeof module !== "undefined") module.exports = { isGoogleSearch, shortcutUrls };
