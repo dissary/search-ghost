@@ -4,11 +4,15 @@ async function render() {
   const s = await chrome.storage.local.get({ enabled: true, addressBarOnly: false, removed: 0 });
   $("enabled").checked = s.enabled;
   $("addressBarOnly").checked = s.addressBarOnly;
+  $("addressBarOnly").disabled = !s.enabled;
   $("count").textContent = `Searches removed so far: ${s.removed}`;
 }
 
 for (const key of ["enabled", "addressBarOnly"]) {
-  $(key).addEventListener("change", (e) => chrome.storage.local.set({ [key]: e.target.checked }));
+  $(key).addEventListener("change", async (e) => {
+    await chrome.storage.local.set({ [key]: e.target.checked });
+    render();
+  });
 }
 
 $("clean").addEventListener("click", async () => {
