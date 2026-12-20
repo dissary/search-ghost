@@ -38,8 +38,10 @@ function bumpCount(n) {
 // deleted from history, so we briefly add that address and delete it again.
 function shortcutUrls(urlStr) {
   const u = new URL(urlStr);
-  const q = new URLSearchParams({ q: u.searchParams.get("q") }).toString(); // "q=..." with + for spaces
-  const base = `${u.origin}/search?${q}`;
+  // Encode the way Chrome does: keep A-Z a-z 0-9 - _ . ! ~ * ' ( ), spaces become "+".
+  // (URLSearchParams would turn "~" into "%7E" and miss the shortcut.)
+  const q = encodeURIComponent(u.searchParams.get("q")).replace(/%20/g, "+");
+  const base = `${u.origin}/search?q=${q}`;
   return [
     `${base}&oq=&sourceid=chrome&ie=UTF-8`,
     `${base}&sourceid=chrome&ie=UTF-8`,
